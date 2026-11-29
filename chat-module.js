@@ -28,12 +28,20 @@ const emojiListBase = [
     '💪️', '🙏️', '✨', '🎉', '👋', '🔥', '🍀', '🎲', '💩️', '🎮', '⌛', '🀄'
 ];
 
-function getTimeBasedEmoji() {
-    const hour = new Date().getHours();
-    if (hour >= 5 && hour < 11) return '☕'; 
-    if (hour >= 11 && hour < 15) return '🥤'; 
-    if (hour >= 15 && hour < 18) return '🍹️'; 
-    return '🍺';
+function getTimeBasedEmojis() {
+    const now = new Date();
+    const hour = now.getHours();
+    const day = now.getDay(); // 0 = Sonntag, 6 = Samstag
+
+    if (hour >= 5 && hour < 11) return ['☕'];
+    if (hour >= 11 && hour < 15) return ['🥤'];
+    if (hour >= 15 && hour < 18) return ['🍹️'];
+
+    // Samstagabend ab 18 Uhr bis Sonntag 5 Uhr früh: Bier + Cocktail
+    const isSaturdayNight = (day === 6 && hour >= 18) || (day === 0 && hour < 5);
+    if (isSaturdayNight) return ['🍺', '🍹️'];
+
+    return ['🍺'];
 }
 
 function getHeartEmoji() {
@@ -48,14 +56,16 @@ function getHeartEmoji() {
     return '💜';                       // Lila
 }
 
-// Hilfsfunktion, um die Liste inklusive Wechselemoji zu generieren
+// Hilfsfunktion, um die Liste inklusive Wechselemojis zu generieren
 function getFullEmojiList() {
     const list = [...emojiListBase];
-    // 1. Getränke-Emoji an Index 13 einfügen
-    list.splice(15, 0, getTimeBasedEmoji());
-    
-    // 2. Herz-Emoji an Index 16 einfügen
-    list.splice(16, 0, getHeartEmoji());
+    const drinks = getTimeBasedEmojis();
+
+    // 1. Getränke-Emoji(s) an Index 15 einfügen
+    list.splice(15, 0, ...drinks);
+
+    // 2. Herz-Emoji direkt hinter die Getränke einfügen
+    list.splice(15 + drinks.length, 0, getHeartEmoji());
     return list;
 }
 
@@ -86,9 +96,9 @@ function renderEmojiPicker() {
     ).join('');
 
     container.addEventListener('click', (e) => {
-        const idx = e.target.dataset.idx;
-        if (idx !== undefined) {
-            addEmoji(getFullEmojiList()[parseInt(idx)]);
+        const span = e.target.closest('span[data-idx]');
+        if (span) {
+            addEmoji(span.textContent);
         }
     });
 }
