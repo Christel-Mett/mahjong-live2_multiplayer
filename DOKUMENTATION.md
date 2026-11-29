@@ -31,7 +31,8 @@ Mahjong-Live Multiplayer 2.1 ist ein **browserbasiertes Solitär-Mahjong-Spiel**
 - ✅ **Umfrage (Survey)**: Optionale Umfrage-Funktion; der Link befindet sich in der Lobby (z. Z. auskommentiert, da derzeit keine Umfrage läuft)
 - ✅ **Leistungsbegrenzung (30 FPS)**: Optional zuschaltbarer Performance-Modus für ältere/schwächere Rechner. Schalter befindet sich in der Lobby
 - ✅ **Belohnungs-Gag**: Kleines Überraschungs-Feature bei Erreichen von 1.000.000 Gesamtpunkten
-- ✅ **Saisonale Animationen**: Herbstanfang, Advent, Weihnachten, etc.
+- ✅ **Saisonale Animationen**: Herbstanfang, Advent, Weihnachten, Ostern, etc.
+- ✅ **Oster-Eiersuche**: Von Karfreitag bis Ostermontag erscheinen in der Lobby anklickbare Ostereier und der Osterhase. Treffer bringen Punkte für die Gesamtpunktzahl und die Rangliste
 - ✅ **Mehrsprachigkeit**: Verfügbar in mehreren Sprachen. Die Fallbacksprache ist deutsch.
 
 ### Technologie-Stack
@@ -78,6 +79,7 @@ server.js (Orchestrator)
 ├── millionChecker.js       → Belohnungs-Gag (Konfetti + Sound bei 1 Mio.)
 ├── seasonalAnimations.js   → Saisonale Animationen
 ├── seasonalSchedule.js     → Scheduler für Animationen
+├── easterEggs.js           → Oster-Eiersuche (Server-Logik, Punkte, Schummelschutz)
 ├── i18n.js                 → Internationalisierung/Sprachsteuerung
 └── ...
 ```
@@ -412,6 +414,8 @@ const isValid = verifySignature(payload, secret);
 
 Dieses Modul prüft nach einem abgeschlossenen Spiel, ob ein Spieler mit seiner Gesamtpunktzahl die 1.000.000-Grenze überschritten hat. Falls ja, bekommt der Spieler einmalig auf dem "Spiel beendet"-Bildschirm eine Konfetti-Animation mit Sound als kleine Überraschungs-Belohnung.
 
+Überschreitet ein Spieler die Grenze während der Oster-Eiersuche durch ein Ei oder den Osterhasen, erscheint die Überraschung sofort in der Lobby, nur für diesen Spieler (siehe Abschnitt 11, `easterEggs.js`).
+
 ### 10. **survey.js & survey.html** – Umfrage-Modul
 
 Optionales Umfrage-System für Spieler-Feedback:
@@ -434,20 +438,27 @@ Optionales Umfrage-System für Spieler-Feedback:
 3. Spieler können Umfrage von der Lobby aus aufrufen
 4. Responses werden gesammelt (Backend-Speicherung je nach Anforderung)
 ```
-### 11. **seasonalAnimation.js & seasonalSchedule.js** - Animationen
+### 11. **seasonalAnimations.js, seasonalSchedule.js & easterEggs.js** - Animationen
 
-Animationen zu saisonalen Ereignissen:
+Kleine Animationen zu saisonalen Anlässen. Sie werden ausschließlich in der Lobby (`lobby.html`) angezeigt.
 
-**Dateien:**
-- seasonalAnimation.js
-- seasonalSchedule.js
+**Aufbau:**
+- `seasonalSchedule.js` enthält nur die Zeitraum-Logik: Jeder Anlass ist ein Eintrag in `SEASONAL_EVENTS` mit Start, Ende und je einer Funktion zum Starten und Stoppen.
+- `seasonalAnimations.js` enthält die Animationen selbst, ohne Datumslogik. Die Einstellungen stehen jeweils als Konfigurationsobjekt am Anfang des Abschnitts.
+- Beim Laden der Lobby startet `initSeasonalAnimations()` alle Animationen, deren Zeitraum gerade läuft. Geprüft wird nur beim Laden der Seite.
+- Bewegliche Termine werden für das aktuelle Jahr berechnet (Advent ausgehend vom 24.12., Ostern über die Gaußsche Osterformel).
 
-**Funktionen:**
-- kleine Animationen zu saisonalen Anlässen wie Herbstanfang, Advent, Weihnachten, etc.
-- Zeiten für die Anzeige werden im Sheduler gesteuert.
+**Animationen:**
+- **Herbstlaub** (21. bis 24. September): Herbstlich gefärbte Blätter fallen schaukelnd über die ganze Seite und bleiben unterhalb der Zeile „Angemeldet als“ liegen.
+- **Schneefall** (1. Advent bis 6. Januar): Schneeflocken fallen im Bereich der Userliste, am Boden wächst eine Schneedecke.
+- **Weihnachtsschlitten** (3. Advent bis 26. Dezember): Alle 1 bis 4 Minuten fliegt der Weihnachtsmann mit seinem Schlitten quer über den Bildschirm, begleitet von Glöckchen und „HoHoHo“. Liegt der Tab im Hintergrund, entfällt der Flug.
+- **Oster-Eiersuche** (Karfreitag bis Ostermontag): An zufälligen Stellen erscheint für 2 bis 3 Sekunden ein Osterei oder, seltener, der Osterhase (Bilder in `/shared/animation/ostern/`). Das erste Bild kommt innerhalb von 60 Sekunden nach dem Aufruf der Lobby, jedes weitere innerhalb von 60 Sekunden, nachdem das vorige verschwunden ist. Jeder Spieler sieht nur seine eigenen Bilder.
 
-**Verwendung:**
-- Werden ausschließlich in der lobby.html aufgerufen und angezeigt.
+**Ostern – Punkte, Schummelschutz, Einstellungen:**
+- Ein Treffer bringt je nach Größe 10 bis 50 Punkte (kleine Eier mehr), der Osterhase 100. Die Punkte werden sofort gutgeschrieben und zählen für die Rangliste. Überschreitet ein Spieler dabei 1.000.000 Punkte, erscheint der Millionen-Gag in der Lobby.
+- Zeitpunkt, Bild, Größe und Punkte bestimmt der Server (`easterEggs.js`), der auch den Oster-Zeitraum selbst prüft. Ein Klick zählt nur mit gültiger, eigener und noch nicht eingelöster ID innerhalb der Anzeigezeit.
+- Einstellungen (Zeitfenster, Größen, Punkte, Anzeigedauer) stehen oben in `easterEggs.js`, die Darstellung in `EASTER_CONFIG` in `seasonalAnimations.js`.
+- Testschalter: Zum Testen außerhalb von Ostern `TEST_MODE` in `easterEggs.js` und `EASTER_TEST_MODE` in `seasonalSchedule.js` auf `true` setzen und den Server neu starten, danach beide wieder auf `false`.
 
 **Sprachauswahl:**
 - Übersetzungen unter Verwendung von i18n.js.
@@ -539,7 +550,8 @@ mahjong-live2_multiplayer/
 │   ├── dbInterface.js           # Datenbank-API
 │   ├── captcha.js               # Altcha CAPTCHA
 │   ├── auth.js                  # Session-Middleware
-│   └── millionChecker.js        # Belohnungs-Check (Konfetti + Sound)
+│   ├── millionChecker.js        # Belohnungs-Check (Konfetti + Sound)
+│   └── easterEggs.js            # Oster-Eiersuche (Server-Logik)
 ���
 ├── Frontend:
 │   ├── index.html               # Login/Registrierung
@@ -561,7 +573,8 @@ mahjong-live2_multiplayer/
 │   │   └── index.html           # Singleplayer (ohne Login aufrufbar)
 │   │
 │   └── /shared/
-│   │   └── [Gemeinsame Assets]
+│   │   ├── [Gemeinsame Assets]
+│   │   └── /animation/ostern/   # Oster-Bilder (5 Ostereier, Osterhase)
 │   │
 │   └── /language/
 │       └── [da]
@@ -614,6 +627,13 @@ POST /csrf-token       # CSRF-Token abrufen
 - `playerMove` → Server
 - `gameFinished` → Server
 - `receive_room_chat_message` ← Server
+
+**Oster-Eiersuche (Lobby):**
+- `easter_ready` → Server (Client ist bereit, Server startet die Bilder für diesen Spieler)
+- `easter_spawn` ← Server (neues Bild mit ID, Typ, Bildnummer, Größe, Anzeigedauer)
+- `easter_click` → Server (Klick mit ID, Antwort per Acknowledgement mit Punkten und Millionen-Info)
+- `easter_million` ← Server (Millionen-Gag nachliefern)
+- `easter_million_ack` → Server (Millionen-Gag wurde angezeigt)
 
 ---
 
@@ -757,6 +777,6 @@ Dieses Projekt ist unter der **GNU General Public License (GPL) v3** veröffentl
 ---
 
 **Dokumentation erstellt:** Mai 2026  
-**Letzte Aktualisierung:** September 2026  
+**Letzte Aktualisierung:** November 2026  
 **Version:** 2.1 (Internationalisierung)  
 **Autor:** Christel-Mett
