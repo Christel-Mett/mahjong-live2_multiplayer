@@ -22,6 +22,7 @@ const authMiddleware = require('./auth');
 const matchmaking = require('./matchmakingCore');
 const gameController = require('./gameController');
 const { verifyCaptcha } = require('./captcha');
+const easterEggs = require('./easterEggs');
 
 dotenv.config();
 
@@ -276,7 +277,12 @@ io.on('connection', (socket) => {
     
     socket.on('lobby_activity', () => {
         lobbyController.handleLobbyActivity(io, socket);
-    });    
+    });
+
+    // Oster-Eiersuche in der Lobby
+    socket.on('easter_ready', () => easterEggs.handleReady(socket));
+    socket.on('easter_click', (data, ack) => easterEggs.handleClick(io, socket, data, ack));
+    socket.on('easter_million_ack', () => easterEggs.handleMillionAck(socket));
     
     socket.on('send_room_chat_message', (text) => {
     const username = userManager.getUsernameBySocketId(socket.id);
@@ -434,6 +440,7 @@ io.on('connection', (socket) => {
 
     socket.on('disconnect', (reason) => {
     	  matchmaking.removeFromQueues(socket.id);
+        easterEggs.stopForSocket(socket.id);
         const username = userManager.getUsernameBySocketId(socket.id);
         console.log(`[disconnect] ${username || 'unbekannt'} (${socket.id}): ${reason}`);
         if (username) {

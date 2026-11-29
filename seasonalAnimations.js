@@ -683,4 +683,331 @@ function runLeafAnimation() {
 
 // ============================================================================
 // ENDE HERBSTLAUB-ANIMATION
+// ============================================================================//
+// ============================================================================
+// BEGINN OSTER-ANIMATION (Eiersuche)
+// ============================================================================
+// Der Server bestimmt Zeitpunkt, Bild, Größe und Punkte (Schummelschutz).
+// Die Einstellungen für Größe, Anzeigedauer und Punkte stehen deshalb oben in
+// easterEggs.js (Server). Hier steht nur die reine Darstellung.
+
+// --- Oster-Konfiguration ---
+const EASTER_CONFIG = {
+    eggPaths: [
+        '/shared/animation/ostern/osterei_1.svg',
+        '/shared/animation/ostern/osterei_2.svg',
+        '/shared/animation/ostern/osterei_3.svg',
+        '/shared/animation/ostern/osterei_4.svg',
+        '/shared/animation/ostern/osterei_5.svg'
+    ],
+    harePath: '/shared/animation/ostern/osterhase.svg',
+    zIndex: 10000,              // Ganz oben, auch über den Overlays (die gehen bis 4000)
+    edgePadding: 10,            // Mindestabstand zum Fensterrand (px)
+    fadeDuration: 300,          // Ein-/Ausblenden der Bilder (ms)
+    feedbackDuration: 1200,     // Wie lange die "+30"-Rückmeldung sichtbar ist (ms)
+    feedbackRise: 40,           // Wie weit die "+30"-Rückmeldung nach oben steigt (px)
+    feedbackColor: '#ffd700',
+    millionSoundPath: '/shared/sound/feuerwerk.mp3'
+};
+
+let easterSocket = null;
+let easterImages = {};          // Vorgeladene Bilder (für Cache und Seitenverhältnis)
+let easterElements = new Set(); // Aktuell sichtbare Bilder/Rückmeldungen
+let easterTimeouts = new Set();
+let easterCurrentImg = null;    // Aktuell sichtbares Ei/Hase (höchstens eins)
+
+function easterTimeout(fn, ms) {
+    const id = setTimeout(() => {
+        easterTimeouts.delete(id);
+        fn();
+    }, ms);
+    easterTimeouts.add(id);
+    return id;
+}
+
+function preloadEasterImages() {
+    const paths = EASTER_CONFIG.eggPaths.concat([EASTER_CONFIG.harePath]);
+    paths.forEach(path => {
+        if (easterImages[path]) return;
+        const img = new Image();
+        img.src = path;
+        easterImages[path] = img;
+    });
+}
+
+// Höhe/Breite des Bildes; Fallback, falls es noch nicht geladen ist
+function getEasterImageRatio(path, isHare) {
+    const img = easterImages[path];
+    if (img && img.complete && img.naturalWidth > 0) {
+        return img.naturalHeight / img.naturalWidth;
+    }
+    return isHare ? 926 / 1698 : 500 / 400;
+}
+
+window.initEasterEggs = function(socket) {
+    window.stopEasterEggs();
+    if (!socket) {
+        console.error("Ostern: Keine Socket-Verbindung vorhanden.");
+        return;
+    }
+    easterSocket = socket;
+    preloadEasterImages();
+    easterSocket.on('easter_spawn', onEasterSpawn);
+    easterSocket.on('easter_million', onEasterMillion);
+    // Dem Server melden, dass wir bereit sind. Er startet dann die Bilder für diesen Spieler.
+    easterSocket.emit('easter_ready');
+};
+
+window.stopEasterEggs = function() {
+    if (easterSocket) {
+        easterSocket.off('easter_spawn', onEasterSpawn);
+        easterSocket.off('easter_million', onEasterMillion);
+    }
+    easterSocket = null;
+    easterTimeouts.forEach(id => clearTimeout(id));
+    easterTimeouts.clear();
+    easterElements.forEach(el => el.remove());
+    easterElements.clear();
+    easterCurrentImg = null;
+};
+
+function removeEasterElement(el) {
+    el.style.opacity = '0';
+    easterTimeout(() => {
+        el.remove();
+        easterElements.delete(el);
+    }, EASTER_CONFIG.fadeDuration);
+}
+
+// Sofort entfernen (ohne Ausblenden)
+function removeEasterElementNow(el) {
+    el.remove();
+    easterElements.delete(el);
+    if (easterCurrentImg === el) easterCurrentImg = null;
+}
+
+function onEasterSpawn(data) {
+    if (!data || typeof data.id !== 'string') return;
+    // Höchstens ein Bild gleichzeitig: ein eventuell noch sichtbares altes Bild sofort entfernen
+    if (easterCurrentImg) removeEasterElementNow(easterCurrentImg);
+    // Tab im Hintergrund: Bild würde ohnehin niemand sehen
+    if (document.hidden) return;
+
+    const isHare = data.type === 'hare';
+    const path = isHare ? EASTER_CONFIG.harePath : EASTER_CONFIG.eggPaths[data.image - 1];
+    if (!path) return;
+
+    const width = Number(data.size) || 50;
+    const height = width * getEasterImageRatio(path, isHare);
+    const pad = EASTER_CONFIG.edgePadding;
+    const left = pad + Math.random() * Math.max(0, window.innerWidth - width - 2 * pad);
+    const top = pad + Math.random() * Math.max(0, window.innerHeight - height - 2 * pad);
+
+    const img = document.createElement('img');
+    img.src = path;
+    img.alt = '';
+    img.draggable = false;
+    img.style.position = 'fixed';
+    img.style.left = left + 'px';
+    img.style.top = top + 'px';
+    img.style.width = width + 'px';
+    img.style.height = height + 'px';
+    img.style.zIndex = String(EASTER_CONFIG.zIndex);
+    img.style.cursor = 'pointer';
+    img.style.userSelect = 'none';
+    img.style.opacity = '0';
+    img.style.transition = `opacity ${EASTER_CONFIG.fadeDuration}ms ease`;
+    document.body.appendChild(img);
+    easterElements.add(img);
+    easterCurrentImg = img;
+    // Startzustand (opacity 0) erst vom Browser berechnen lassen, sonst greift die Transition nicht
+    void img.offsetWidth;
+    img.style.opacity = '1';
+
+    let clicked = false;
+    img.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        if (clicked || !easterSocket) return;
+        clicked = true;
+        // Angeklicktes Bild verschwindet sofort
+        removeEasterElementNow(img);
+
+        easterSocket.emit('easter_click', { id: data.id }, (res) => {
+            if (!res || !res.ok) return;
+            showEasterFeedback(left + width / 2, top + height / 2, res.points);
+            if (res.millionCracked) {
+                onEasterMillion();
+            }
+        });
+    });
+
+    // Nicht angeklickt: nach Ablauf der Anzeigedauer verschwinden
+    easterTimeout(() => {
+        if (!clicked && img.isConnected) {
+            if (easterCurrentImg === img) easterCurrentImg = null;
+            removeEasterElement(img);
+        }
+    }, Number(data.displayMs) || 2500);
+}
+
+// Kurze Rückmeldung "+30" an der Trefferstelle: steigt sanft ein Stück nach oben und blendet aus.
+// Läuft über die Web Animations API, damit Start- und Endzustand sicher animiert werden.
+function showEasterFeedback(x, y, points) {
+    const label = document.createElement('div');
+    label.textContent = '+' + points;
+    label.style.position = 'fixed';
+    label.style.left = x + 'px';
+    label.style.top = y + 'px';
+    label.style.transform = 'translate(-50%, -50%)';
+    label.style.zIndex = String(EASTER_CONFIG.zIndex + 1);
+    label.style.pointerEvents = 'none';
+    label.style.whiteSpace = 'nowrap';
+    label.style.color = EASTER_CONFIG.feedbackColor;
+    label.style.fontSize = '1.6em';
+    label.style.fontWeight = 'bold';
+    label.style.textShadow = '1px 1px 3px rgba(0,0,0,0.8)';
+    document.body.appendChild(label);
+    easterElements.add(label);
+
+    const rise = EASTER_CONFIG.feedbackRise;
+    label.animate([
+        { transform: 'translate(-50%, -50%)', opacity: 1 },
+        { transform: 'translate(-50%, -50%)', opacity: 1, offset: 0.3 },
+        { transform: `translate(-50%, calc(-50% - ${rise}px))`, opacity: 0 }
+    ], {
+        duration: EASTER_CONFIG.feedbackDuration,
+        easing: 'ease-out',
+        fill: 'forwards'
+    });
+    easterTimeout(() => {
+        label.remove();
+        easterElements.delete(label);
+    }, EASTER_CONFIG.feedbackDuration);
+}
+
+// Millionen-Gag: direkt nach dem Klick (Antwort des Servers) oder nachgeliefert
+// per 'easter_million' (z. B. nach Verbindungsabbruch). Die Grenze kann pro
+// Spieler nur einmal überschritten werden. Der Merker im localStorage verhindert,
+// dass der Gag doppelt erscheint, falls die Bestätigung den Server nicht mehr erreicht hat.
+function onEasterMillion() {
+    const name = localStorage.getItem('mahjongPlayerName') || '';
+    const key = 'mahjongMillionGagLobby_' + name;
+    if (!localStorage.getItem(key)) {
+        localStorage.setItem(key, '1');
+        showLobbyMillionGag();
+    }
+    if (easterSocket) easterSocket.emit('easter_million_ack');
+}
+
+// Angepasste Kopie von zeigeMillionenGag() aus multi/game.js,
+// hier als Overlay über der ganzen Lobby statt auf dem "Spiel beendet"-Bildschirm.
+function showLobbyMillionGag() {
+    const silvesterAudio = new Audio(EASTER_CONFIG.millionSoundPath);
+    silvesterAudio.volume = parseFloat(localStorage.getItem('mahjongVolume') || 0.5);
+    silvesterAudio.play().catch(() => {});
+
+    const konfettiContainer = document.createElement('div');
+    konfettiContainer.style.position = 'fixed';
+    konfettiContainer.style.top = '0';
+    konfettiContainer.style.left = '0';
+    konfettiContainer.style.width = '100vw';
+    konfettiContainer.style.height = '100vh';
+    konfettiContainer.style.overflow = 'hidden';
+    konfettiContainer.style.pointerEvents = 'none';
+    konfettiContainer.style.zIndex = String(EASTER_CONFIG.zIndex + 2);
+    document.body.appendChild(konfettiContainer);
+
+    // Gebogener Wunderkerzen-Schriftzug "1 Million"
+    const schriftSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    schriftSvg.setAttribute('viewBox', '0 0 400 120');
+    schriftSvg.style.position = 'absolute';
+    schriftSvg.style.top = '5%';
+    schriftSvg.style.left = '50%';
+    schriftSvg.style.transform = 'translateX(-50%)';
+    schriftSvg.style.width = '80%';
+    schriftSvg.style.maxWidth = '1000px';
+    schriftSvg.style.pointerEvents = 'none';
+
+    const pfad = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    pfad.setAttribute('id', 'lobbyWunderkerzenPfad');
+    pfad.setAttribute('d', 'M 20,100 Q 200,10 380,100');
+    pfad.setAttribute('fill', 'none');
+    schriftSvg.appendChild(pfad);
+
+    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    text.setAttribute('font-size', '38');
+    text.setAttribute('font-family', 'Brush Script MT, cursive');
+    text.setAttribute('fill', '#fff6d5');
+    text.style.filter = 'drop-shadow(0 0 6px #ffd700) drop-shadow(0 0 14px #ff9d00)';
+    text.style.animation = 'wunderkerzeFlackern 0.15s infinite';
+
+    const textPath = document.createElementNS('http://www.w3.org/2000/svg', 'textPath');
+    textPath.setAttribute('href', '#lobbyWunderkerzenPfad');
+    textPath.setAttribute('startOffset', '50%');
+    textPath.setAttribute('text-anchor', 'middle');
+    textPath.textContent = '1 Million';
+    text.appendChild(textPath);
+    schriftSvg.appendChild(text);
+    konfettiContainer.appendChild(schriftSvg);
+
+    // Flacker-Animation nur einmal global registrieren
+    if (!document.getElementById('wunderkerzeStyle')) {
+        const style = document.createElement('style');
+        style.id = 'wunderkerzeStyle';
+        style.textContent = `
+            @keyframes wunderkerzeFlackern {
+                0%   { opacity: 1;    filter: drop-shadow(0 0 6px #ffd700) drop-shadow(0 0 14px #ff9d00); }
+                25%  { opacity: 0.75; filter: drop-shadow(0 0 3px #ffd700) drop-shadow(0 0 8px #ff9d00); }
+                50%  { opacity: 1;    filter: drop-shadow(0 0 9px #fff2a8) drop-shadow(0 0 18px #ffb700); }
+                75%  { opacity: 0.85; filter: drop-shadow(0 0 4px #ffd700) drop-shadow(0 0 10px #ff9d00); }
+                100% { opacity: 1;    filter: drop-shadow(0 0 6px #ffd700) drop-shadow(0 0 14px #ff9d00); }
+            }
+        `;
+        document.head.appendChild(style);
+    }
+
+    const farben = ['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93'];
+
+    function spawnKonfettiTeil() {
+        const stueck = document.createElement('div');
+        stueck.style.position = 'absolute';
+        stueck.style.width = '8px';
+        stueck.style.height = '14px';
+        stueck.style.backgroundColor = farben[Math.floor(Math.random() * farben.length)];
+        stueck.style.left = Math.random() * 100 + '%';
+        stueck.style.top = '-20px';
+        stueck.style.opacity = '0.9';
+        stueck.style.transform = `rotate(${Math.random() * 360}deg)`;
+        stueck.style.transition = `top ${2 + Math.random() * 2}s linear, transform ${2 + Math.random() * 2}s linear`;
+        konfettiContainer.appendChild(stueck);
+
+        setTimeout(() => {
+            stueck.style.top = '110%';
+            stueck.style.transform = `rotate(${Math.random() * 720}deg)`;
+        }, 10);
+
+        setTimeout(() => {
+            stueck.remove();
+        }, 4500);
+    }
+
+    // Über 5 Sekunden verteilt alle 60ms mehrere neue Konfetti-Teile spawnen
+    const spawnIntervall = setInterval(() => {
+        for (let i = 0; i < 5; i++) {
+            spawnKonfettiTeil();
+        }
+    }, 60);
+
+    setTimeout(() => {
+        clearInterval(spawnIntervall);
+    }, 5000);
+
+    // Container erst entfernen, wenn auch das letzte Teil fertig gefallen ist
+    setTimeout(() => {
+        konfettiContainer.remove();
+    }, 5000 + 4500);
+}
+
+// ============================================================================
+// ENDE OSTER-ANIMATION
 // ============================================================================

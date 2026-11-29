@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="400" height="500">
+  <defs>
+    <clipPath id="egg-clip">
+      <path d="M 200 50 C 285 50, 340 165, 340 285 C 340 390, 280 450, 200 450 C 120 450, 60 390, 60 285 C 60 165, 115 50, 200 50 Z" />
+    </clipPath>
+  </defs>
+
+
+  <!-- Leichter Schatten unter dem Ei -->
+  <ellipse cx="200" cy="458" rx="85" ry="12" fill="#E8ECEF" />
+
+  <!-- Ei-Grundfläche mit Clipping für saubere Muster -->
+  <g clip-path="url(#egg-clip)">
+    <rect x="0" y="0" width="400" height="500" fill="#FFE66D" />
+    <circle cx="165" cy="95" r="16" fill="#FF6B6B" />
+  <circle cx="160.2" cy="90.2" r="3.52" fill="#FFFFFF" opacity="0.6" />
+  <circle cx="235" cy="95" r="14" fill="#4ECDC4" />
+  <circle cx="230.8" cy="90.8" r="3.08" fill="#FFFFFF" opacity="0.6" />
+  <circle cx="125" cy="155" r="18" fill="#45B7D1" />
+  <circle cx="119.6" cy="149.6" r="3.96" fill="#FFFFFF" opacity="0.6" />
+  <circle cx="200" cy="145" r="20" fill="#96CEB4" />
+  <circle cx="194.0" cy="139.0" r="4.4" fill="#FFFFFF" opacity="0.6" />
+  <circle cx="275" cy="155" r="16" fill="#FF8ED4" />
+  <circle cx="270.2" cy="150.2" r="3.52" fill="#FFFFFF" opacity="0.6" />
+  <circle cx="95" cy="225" r="17" fill="#A06CD5" />
+  <circle cx="89.9" cy="219.9" r="3.74" fill="#FFFFFF" opacity="0.6" />
+  <circle cx="160" cy="215" r="22" fill="#FF6B6B" />
+  <circle cx="153.4" cy="208.4" r="4.84" fill="#FFFFFF" opacity="0.6" />
+  <circle cx="240" cy="215" r="19" fill="#4ECDC4" />
+  <circle cx="234.3" cy="209.3" r="4.18" fill="#FFFFFF" opacity="0.6" />
+  <circle cx="305" cy="225" r="16" fill="#45B7D1" />
+  <circle cx="300.2" cy="220.2" r="3.52" fill="#FFFFFF" opacity="0.6" />
+  <circle cx="85" cy="295" r="20" fill="#96CEB4" />
+  <circle cx="79.0" cy="289.0" r="4.4" fill="#FFFFFF" opacity="0.6" />
+  <circle cx="145" cy="290" r="16" fill="#FF8ED4" />
+  <circle cx="140.2" cy="285.2" r="3.52" fill="#FFFFFF" opacity="0.6" />
+  <circle cx="200" cy="280" r="24" fill="#A06CD5" />
+  <circle cx="192.8" cy="272.8" r="5.28" fill="#FFFFFF" opacity="0.6" />
+  <circle cx="255" cy="290" r="17" fill="#FF6B6B" />
+  <circle cx="249.9" cy="284.9" r="3.74" fill="#FFFFFF" opacity="0.6" />
+  <circle cx="315" cy="295" r="20" fill="#4ECDC4" />
+  <circle cx="309.0" cy="289.0" r="4.4" fill="#FFFFFF" opacity="0.6" />
+  <circle cx="105" cy="365" r="18" fill="#45B7D1" />
+  <circle cx="99.6" cy="359.6" r="3.96" fill="#FFFFFF" opacity="0.6" />
+  <circle cx="170" cy="355" r="21" fill="#96CEB4" />
+  <circle cx="163.7" cy="348.7" r="4.62" fill="#FFFFFF" opacity="0.6" />
+  <circle cx="230" cy="355" r="19" fill="#FF8ED4" />
+  <circle cx="224.3" cy="349.3" r="4.18" fill="#FFFFFF" opacity="0.6" />
+  <circle cx="295" cy="365" r="17" fill="#A06CD5" />
+  <circle cx="289.9" cy="359.9" r="3.74" fill="#FFFFFF" opacity="0.6" />
+  <circle cx="150" cy="415" r="16" fill="#FF6B6B" />
+  <circle cx="145.2" cy="410.2" r="3.52" fill="#FFFFFF" opacity="0.6" />
+  <circle cx="205" cy="410" r="18" fill="#4ECDC4" />
+  <circle cx="199.6" cy="404.6" r="3.96" fill="#FFFFFF" opacity="0.6" />
+  <circle cx="255" cy="415" r="15" fill="#45B7D1" />
+  <circle cx="250.5" cy="410.5" r="3.3" fill="#FFFFFF" opacity="0.6" />
+  </g>
+
+  <!-- Saubere Außenkontur -->
+  <path d="M 200 50 C 285 50, 340 165, 340 285 C 340 390, 280 450, 200 450 C 120 450, 60 390, 60 285 C 60 165, 115 50, 200 50 Z"
+        fill="none" stroke="#2C3E50" stroke-width="6" stroke-linejoin="round" />
+</svg>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="400" height="500">
+  <defs>
+    <clipPath id="egg-clip">
+      <path d="M 200 50 C 285 50, 340 165, 340 285 C 340 390, 280 450, 200 450 C 120 450, 60 390, 60 285 C 60 165, 115 50, 200 50 Z" />
+    </clipPath>
+  </defs>
+
+
+  <!-- Leichter Schatten unter dem Ei -->
+  <ellipse cx="200" cy="458" rx="85" ry="12" fill="#E8ECEF" />
+
+  <!-- Ei-Grundfläche mit Clipping für saubere Muster -->
+  <g clip-path="url(#egg-clip)">
+    <rect x="0" y="0" width="400" height="500" fill="#FFF5E4" />
+    
+  <rect x="40" y="40" width="320" height="95" fill="#FF9AA2" />
+  <path d="M 40 135 Q 80 110, 120 135 T 200 135 T 280 135 T 360 135 L 360 215 L 40 215 Z" fill="#FFDAC1" />
+  <path d="M 40 175 L 70 155 L 100 175 L 130 155 L 160 175 L 190 155 L 220 175 L 250 155 L 280 175 L 310 155 L 340 175 L 370 155"
+        fill="none" stroke="#E27D60" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="40" y="215" width="320" height="90" fill="#B5EAD7" />
+  <circle cx="100" cy="260" r="14" fill="#FFFFFF" />
+  <circle cx="166" cy="260" r="14" fill="#FFFFFF" />
+  <circle cx="233" cy="260" r="14" fill="#FFFFFF" />
+  <circle cx="300" cy="260" r="14" fill="#FFFFFF" />
+  <path d="M 40 305 Q 80 330, 120 305 T 200 305 T 280 305 T 360 305 L 360 460 L 40 460 Z" fill="#C7CEEA" />
+  <path d="M 40 375 L 70 355 L 100 375 L 130 355 L 160 375 L 190 355 L 220 375 L 250 355 L 280 375 L 310 355 L 340 375 L 370 355"
+        fill="none" stroke="#6C5B7B" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+
+  </g>
+
+  <!-- Saubere Außenkontur -->
+  <path d="M 200 50 C 285 50, 340 165, 340 285 C 340 390, 280 450, 200 450 C 120 450, 60 390, 60 285 C 60 165, 115 50, 200 50 Z"
+        fill="none" stroke="#2C3E50" stroke-width="6" stroke-linejoin="round" />
+</svg>

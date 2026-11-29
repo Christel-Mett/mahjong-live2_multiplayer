@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="400" height="500">
+  <defs>
+    <clipPath id="egg-clip">
+      <path d="M 200 50 C 285 50, 340 165, 340 285 C 340 390, 280 450, 200 450 C 120 450, 60 390, 60 285 C 60 165, 115 50, 200 50 Z" />
+    </clipPath>
+  </defs>
+
+
+  <!-- Leichter Schatten unter dem Ei -->
+  <ellipse cx="200" cy="458" rx="85" ry="12" fill="#E8ECEF" />
+
+  <!-- Ei-Grundfläche mit Clipping für saubere Muster -->
+  <g clip-path="url(#egg-clip)">
+    <rect x="0" y="0" width="400" height="500" fill="#F4A261" />
+    
+  <rect x="40" y="130" width="320" height="22" fill="#264653" />
+  <rect x="40" y="340" width="320" height="22" fill="#264653" />
+  <polygon points="120,175 145,205 120,235 95,205" fill="#E9C46A" />
+  <polygon points="200,175 225,205 200,235 175,205" fill="#2A9D8F" />
+  <polygon points="280,175 305,205 280,235 255,205" fill="#E9C46A" />
+  <rect x="40" y="248" width="320" height="14" fill="#FFFFFF" />
+  <polygon points="85,275 110,305 85,335 60,305" fill="#2A9D8F" />
+  <polygon points="160,275 185,305 160,335 135,305" fill="#E9C46A" />
+  <polygon points="240,275 265,305 240,335 215,305" fill="#2A9D8F" />
+  <polygon points="315,275 340,305 315,335 290,305" fill="#E9C46A" />
+  <polygon points="200,70 225,115 175,115" fill="#E9C46A" />
+  <polygon points="200,430 225,380 175,380" fill="#2A9D8F" />
+
+  </g>
+
+  <!-- Saubere Außenkontur -->
+  <path d="M 200 50 C 285 50, 340 165, 340 285 C 340 390, 280 450, 200 450 C 120 450, 60 390, 60 285 C 60 165, 115 50, 200 50 Z"
+        fill="none" stroke="#2C3E50" stroke-width="6" stroke-linejoin="round" />
+</svg>

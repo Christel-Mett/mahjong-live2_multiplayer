@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="400" height="500">
+  <defs>
+    <clipPath id="egg-clip">
+      <path d="M 200 50 C 285 50, 340 165, 340 285 C 340 390, 280 450, 200 450 C 120 450, 60 390, 60 285 C 60 165, 115 50, 200 50 Z" />
+    </clipPath>
+  </defs>
+
+
+  <!-- Leichter Schatten unter dem Ei -->
+  <ellipse cx="200" cy="458" rx="85" ry="12" fill="#E8ECEF" />
+
+  <!-- Ei-Grundfläche mit Clipping für saubere Muster -->
+  <g clip-path="url(#egg-clip)">
+    <rect x="0" y="0" width="400" height="500" fill="#D8F3DC" />
+    
+  <path d="M 50 250 Q 125 220, 200 250 T 350 250" fill="none" stroke="#52B788" stroke-width="5" />
+  <ellipse cx="120" cy="233" rx="14" ry="7" transform="rotate(-25 120 233)" fill="#40916C" />
+  <ellipse cx="280" cy="267" rx="14" ry="7" transform="rotate(-25 280 267)" fill="#40916C" />
+  
+    <g transform="translate(200,115) scale(0.9)">
+      <circle cx="0" cy="-18" r="11" fill="#FF758F" />
+      <circle cx="17" cy="-6" r="11" fill="#FF758F" />
+      <circle cx="11" cy="15" r="11" fill="#FF758F" />
+      <circle cx="-11" cy="15" r="11" fill="#FF758F" />
+      <circle cx="-17" cy="-6" r="11" fill="#FF758F" />
+      <circle cx="0" cy="0" r="9" fill="#FFD166" />
+    </g>
+  
+    <g transform="translate(125,185) scale(0.85)">
+      <circle cx="0" cy="-18" r="11" fill="#FFB703" />
+      <circle cx="17" cy="-6" r="11" fill="#FFB703" />
+      <circle cx="11" cy="15" r="11" fill="#FFB703" />
+      <circle cx="-11" cy="15" r="11" fill="#FFB703" />
+      <circle cx="-17" cy="-6" r="11" fill="#FFB703" />
+      <circle cx="0" cy="0" r="9" fill="#FFFFFF" />
+    </g>
+  
+    <g transform="translate(275,185) scale(0.85)">
+      <circle cx="0" cy="-18" r="11" fill="#FF8FA3" />
+      <circle cx="17" cy="-6" r="11" fill="#FF8FA3" />
+      <circle cx="11" cy="15" r="11" fill="#FF8FA3" />
+      <circle cx="-11" cy="15" r="11" fill="#FF8FA3" />
+      <circle cx="-17" cy="-6" r="11" fill="#FF8FA3" />
+      <circle cx="0" cy="0" r="9" fill="#FFD166" />
+    </g>
+  
+    <g transform="translate(200,250) scale(1.1)">
+      <circle cx="0" cy="-18" r="11" fill="#FFFFFF" />
+      <circle cx="17" cy="-6" r="11" fill="#FFFFFF" />
+      <circle cx="11" cy="15" r="11" fill="#FFFFFF" />
+      <circle cx="-11" cy="15" r="11" fill="#FFFFFF" />
+      <circle cx="-17" cy="-6" r="11" fill="#FFFFFF" />
+      <circle cx="0" cy="0" r="9" fill="#FF758F" />
+    </g>
+  
+    <g transform="translate(115,325) scale(0.9)">
+      <circle cx="0" cy="-18" r="11" fill="#FF758F" />
+      <circle cx="17" cy="-6" r="11" fill="#FF758F" />
+      <circle cx="11" cy="15" r="11" fill="#FF758F" />
+      <circle cx="-11" cy="15" r="11" fill="#FF758F" />
+      <circle cx="-17" cy="-6" r="11" fill="#FF758F" />
+      <circle cx="0" cy="0" r="9" fill="#FFD166" />
+    </g>
+  
+    <g transform="translate(285,325) scale(0.9)">
+      <circle cx="0" cy="-18" r="11" fill="#FFB703" />
+      <circle cx="17" cy="-6" r="11" fill="#FFB703" />
+      <circle cx="11" cy="15" r="11" fill="#FFB703" />
+      <circle cx="-11" cy="15" r="11" fill="#FFB703" />
+      <circle cx="-17" cy="-6" r="11" fill="#FFB703" />
+      <circle cx="0" cy="0" r="9" fill="#FFFFFF" />
+    </g>
+  
+    <g transform="translate(200,395) scale(0.95)">
+      <circle cx="0" cy="-18" r="11" fill="#FFFFFF" />
+      <circle cx="17" cy="-6" r="11" fill="#FFFFFF" />
+      <circle cx="11" cy="15" r="11" fill="#FFFFFF" />
+      <circle cx="-11" cy="15" r="11" fill="#FFFFFF" />
+      <circle cx="-17" cy="-6" r="11" fill="#FFFFFF" />
+      <circle cx="0" cy="0" r="9" fill="#FFB703" />
+    </g>
+
+  </g>
+
+  <!-- Saubere Außenkontur -->
+  <path d="M 200 50 C 285 50, 340 165, 340 285 C 340 390, 280 450, 200 450 C 120 450, 60 390, 60 285 C 60 165, 115 50, 200 50 Z"
+        fill="none" stroke="#2C3E50" stroke-width="6" stroke-linejoin="round" />
+</svg>
