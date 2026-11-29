@@ -21,12 +21,15 @@ function getThirdAdvent(year) {
 
 // Variablen für den Weihnachtszeitraum initialisieren
 const currentYear = new Date().getFullYear();
-const firstAdventDate = getFirstAdvent(currentYear);
+// Vom 1. bis 6. Januar gehört der Schneefall noch zur Saison des Vorjahres
+const snowToday = new Date();
+const snowYear = (snowToday.getMonth() === 0 && snowToday.getDate() <= 6) ? currentYear - 1 : currentYear;
+const firstAdventDate = getFirstAdvent(snowYear);
 firstAdventDate.setHours(0, 0, 0, 0); // Gültig ab 00:00:00 Uhr
 const thirdAdventDate = getThirdAdvent(currentYear);
 thirdAdventDate.setHours(0, 0, 0, 0); // Gültig ab 00:00:00 Uhr
 const christmasEnd = new Date(currentYear, 11, 26, 23, 59, 59);
-const snowEnd = new Date(currentYear + 1, 0, 6, 23, 59, 59);	
+const snowEnd = new Date(snowYear + 1, 0, 6, 23, 59, 59);	
 
 // Variablen für den Herbstlaub-Zeitraum initialisieren
 const autumnStart = new Date(currentYear, 8, 21, 0, 0, 0);   // 8 = September, 21.9. ab 00:00:00 Uhr
