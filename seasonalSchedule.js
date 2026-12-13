@@ -79,7 +79,7 @@ const SEASONAL_EVENTS = [
         name: 'schlitten-weihnachten',
         startDate: thirdAdventDate,
         endDate: christmasEnd,
-        activate: () => window.startSantaSleighLoop('/shared/bilder/gifs/santa1.gif'),
+        activate: () => window.startSantaSleighLoop('/shared/bilder/animationen/xmas/santa1.gif'),
         deactivate: () => window.stopSantaSleighLoop()
     },
     {
