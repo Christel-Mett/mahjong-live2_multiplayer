@@ -37,11 +37,14 @@ function getTimeBasedEmojis() {
     if (hour >= 11 && hour < 15) return ['🥤'];
     if (hour >= 15 && hour < 18) return ['🍹️'];
 
-    // Samstagabend ab 18 Uhr bis Sonntag 5 Uhr früh: Bier + Cocktail
+/*    // Samstagabend ab 18 Uhr bis Sonntag 5 Uhr früh: Bier + Cocktail
     const isSaturdayNight = (day === 6 && hour >= 18) || (day === 0 && hour < 5);
     if (isSaturdayNight) return ['🍺', '🍹️'];
 
-    return ['🍺'];
+    return ['🍺'];*/
+    
+        // Abends (18 bis 5 Uhr): Bier, Cocktail und Martini
+    return ['🍺', '🍹️', '🍸'];
 }
 
 function getHeartEmoji() {
