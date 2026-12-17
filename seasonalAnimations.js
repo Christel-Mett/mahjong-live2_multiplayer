@@ -694,13 +694,13 @@ function runLeafAnimation() {
 // --- Oster-Konfiguration ---
 const EASTER_CONFIG = {
     eggPaths: [
-        '/shared/animation/ostern/osterei_1.svg',
-        '/shared/animation/ostern/osterei_2.svg',
-        '/shared/animation/ostern/osterei_3.svg',
-        '/shared/animation/ostern/osterei_4.svg',
-        '/shared/animation/ostern/osterei_5.svg'
+        '/shared/bilder/animationen/ostern/osterei_1.svg',
+        '/shared/bilder/animationen/ostern/osterei_2.svg',
+        '/shared/bilder/animationen/ostern/osterei_3.svg',
+        '/shared/bilder/animationen/ostern/osterei_4.svg',
+        '/shared/bilder/animationen/ostern/osterei_5.svg'
     ],
-    harePath: '/shared/animation/ostern/osterhase.svg',
+    harePath: '/shared/bilder/animationen/ostern/osterhase.svg',
     zIndex: 10000,              // Ganz oben, auch über den Overlays (die gehen bis 4000)
     edgePadding: 10,            // Mindestabstand zum Fensterrand (px)
     fadeDuration: 300,          // Ein-/Ausblenden der Bilder (ms)
