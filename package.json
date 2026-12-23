@@ -12,12 +12,12 @@
     "helmet": "^8.1.0",
     "i18next": "^26.4.2",
     "i18next-fs-backend": "^2.6.8",
-    "mysql2": "^3.23.1",
+    "mysql2": "^3.27.0",
     "nodemailer": "^10.0.2",
     "socket.io": "^4.8.3",
     "socket.io-parser": "4.2.7"
   },
   "overrides": {
-    "mysql2": "^3.23.1"
+    "mysql2": "$mysql2"
   }
 }
